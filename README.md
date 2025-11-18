@@ -1,343 +1,396 @@
 # Omnichannel CRM & Sales Studio
 
-マルチチャネル対応のCRM＆セールスオートメーションプラットフォーム。BtoB/BtoC向けの営業活動を一元管理し、AI駆動の自動フォローアップで成約率を向上させます。
+A production-ready, multi-channel CRM and sales automation platform built for modern sales teams. Features AI-powered content generation, automated follow-up sequences, and comprehensive pipeline management.
 
-## 🎯 主な機能
+## 🎯 Overview
 
-### 1. セールスパイプライン管理
-- **カンバンボード**: リード→商談→成約までを視覚的に管理
-- **案件管理**: 金額、確度、予想成約日などを追跡
-- **ドラッグ&ドロップ**: ステージ間を直感的に移動
+Omnichannel CRM & Sales Studio is a full-stack TypeScript application that unifies customer relationship management, sales pipeline tracking, and automated outreach across multiple channels (Email, SMS, DM). Built with enterprise-grade technologies and designed for scalability.
 
-### 2. 顧客・アカウント管理
-- **法人/個人アカウント**: 企業情報と個人情報を統合管理
-- **業界タグ**: dental（歯科）、retail（小売）など業種別セグメント
-- **コンタクト管理**: 連絡先、役職、SNSアカウントなど詳細情報
+**Key Capabilities:**
+- **Pipeline Management**: Kanban-style deal tracking from Lead to Closed
+- **Contact & Account Management**: Unified view of customers and organizations
+- **Automated Sequences**: Multi-step email/SMS campaigns with AI personalization
+- **Activity Tracking**: Complete history of all customer interactions
+- **AI Content Generation**: GPT-4 powered message personalization
 
-### 3. 自動シーケンス（追客自動化）
-- **ステップメール**: 時間差での自動フォローアップ
-- **マルチチャネル**: Email、SMS、DM、タスクなど複数チャネル対応
-- **条件分岐対応**: 業界や属性に応じたパーソナライゼーション
+## 🏗️ Tech Stack
 
-### 4. AI文面生成
-- **OpenAI統合**: GPT-4を使った自然な文面生成
-- **テンプレート変数**: `{{firstName}}`, `{{company}}` などの自動置換
-- **業界特化**: dental向けなど業界別の最適化
+### Backend
+- **NestJS** - Enterprise Node.js framework
+- **tRPC** - End-to-end typesafe APIs
+- **Prisma ORM** - Type-safe database access
+- **PostgreSQL** - Primary database
+- **OpenAI API** - AI content generation
+- **Zod** - Runtime validation
 
-### 5. アクティビティトラッキング
-- **送信履歴**: Email、SMS、電話、ミーティングなどすべて記録
-- **開封・クリック追跡**: メールの開封率、クリック率を可視化
-- **一元管理**: すべてのコミュニケーションを/inboxで確認
+### Frontend
+- **Next.js 14** - React framework with App Router
+- **React Query** - Server state management (via tRPC)
+- **TailwindCSS** - Utility-first styling
+- **date-fns** - Date utilities
 
-## 🏗️ アーキテクチャ
+### Infrastructure
+- **Docker** - Containerization
+- **Vitest** - Unit testing
+- **ESLint + Prettier** - Code quality
+
+## 📊 Domain Model
 
 ```
-omnichannel-crm-sales-studio/
-├── backend/              # NestJS + tRPC + Prisma
-│   ├── src/
-│   │   ├── prisma/      # Prisma client & schema
-│   │   ├── trpc/        # tRPC routers & procedures
-│   │   ├── modules/     # Email/SMS services
-│   │   └── main.ts
-│   └── prisma/
-│       └── schema.prisma # データベーススキーマ
-│
-├── frontend/            # Next.js 14 App Router
-│   ├── src/
-│   │   ├── app/         # ページ (pipeline, accounts, etc.)
-│   │   ├── components/  # 共通コンポーネント
-│   │   └── lib/         # tRPC client
-│   └── package.json
-│
-└── worker/              # Sequence automation worker
-    ├── src/
-    │   ├── services/    # Email, SMS, Sequence services
-    │   └── index.ts     # Worker main loop
-    └── package.json
+Account (Company/Individual)
+  ├── Contacts (People)
+  │     ├── Deals (Sales Opportunities)
+  │     ├── Activities (Interactions)
+  │     └── SequenceEnrollments (Campaign Membership)
+  │
+Sequence (Outreach Campaign)
+  ├── SequenceSteps (Email/SMS templates)
+  └── SequenceEnrollments (Active participants)
 ```
 
-## 🛠️ 技術スタック
+**Core Entities:**
+- **Account**: Corporate or individual customer records
+- **Contact**: Individual people with contact details
+- **Deal**: Sales opportunities with amount, probability, stage
+- **Activity**: Logged interactions (Call, Email, Meeting, DM, Note)
+- **Sequence**: Multi-step automated campaigns
+- **SequenceStep**: Individual messages with timing and templates
+- **SequenceEnrollment**: Contact's progress through a sequence
 
-### バックエンド
-- **NestJS**: エンタープライズグレードのNode.jsフレームワーク
-- **tRPC**: TypeScript型安全なRPC通信
-- **Prisma**: 次世代ORMでPostgreSQL操作
-- **OpenAI API**: GPT-4による文面生成
+## 🚀 Getting Started
 
-### フロントエンド
-- **Next.js 14**: App Routerによる最新のReactフレームワーク
-- **TailwindCSS**: ユーティリティファーストCSS
-- **React Query**: サーバーステート管理（tRPC統合）
-- **date-fns**: 日付操作ライブラリ
+### Requirements
 
-### データベース
-- **PostgreSQL**: リレーショナルデータベース
-- **Prisma Migrations**: スキーマバージョン管理
+- **Node.js** 18+
+- **PostgreSQL** 14+
+- **Docker** (optional, recommended)
+- **OpenAI API Key** (for AI features)
 
-### 通知・メッセージング
-- **Resend**: メール配信（ダミー実装済み、差し替え可能）
-- **Twilio/SMS API**: SMS送信（ダミー実装済み、差し替え可能）
+### Quick Start with Docker
 
-## 📊 データモデル
+1. **Clone and setup**
+   ```bash
+   git clone <repository-url>
+   cd omnichannel-crm-sales-studio
+   cp .env.example .env
+   ```
 
-### コアエンティティ
-- **Account**: 法人/個人アカウント（企業・組織情報）
-- **Contact**: 連絡先（個人情報、メール、電話など）
-- **Deal**: 案件（商談、金額、ステージ管理）
-- **Activity**: アクティビティ（Call, Email, Meeting, DM, Note）
+2. **Configure environment**
+   Edit `.env` and set your `OPENAI_API_KEY`
 
-### シーケンス関連
-- **Sequence**: シーケンス本体（名前、説明、業界タグ）
-- **SequenceStep**: ステップ定義（タイプ、テンプレート、遅延時間）
-- **SequenceEnrollment**: 登録状況（進行中、完了、キャンセル）
+3. **Start everything**
+   ```bash
+   docker compose up -d
+   ```
 
-## 🚀 セットアップ
+4. **Run migrations and seed**
+   ```bash
+   docker compose exec backend npx prisma migrate deploy
+   docker compose exec backend npm run db:seed
+   ```
 
-### 前提条件
-- Node.js 18+
-- PostgreSQL 14+
-- npm or yarn
+5. **Access the application**
+   - Frontend: http://localhost:3000
+   - Backend API: http://localhost:3001/trpc
+   - Database: localhost:5432
 
-### 1. リポジトリクローン
+### Local Development Setup
+
+1. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+2. **Setup PostgreSQL**
+   ```bash
+   # Create database
+   createdb omnichannel_crm
+
+   # Update DATABASE_URL in backend/.env
+   ```
+
+3. **Run migrations**
+   ```bash
+   npm run db:migrate
+   npm run db:generate
+   ```
+
+4. **Seed demo data**
+   ```bash
+   npm run db:seed
+   ```
+
+5. **Start development servers**
+   ```bash
+   npm run dev
+   ```
+
+   This starts:
+   - Backend on http://localhost:3001
+   - Frontend on http://localhost:3000
+   - Worker (background processor)
+
+## 📱 Example Flow: Contact Management (Vertical Slice)
+
+This repository includes a complete, working vertical slice for **Contact Management**:
+
+### 1. Create a Contact
+```typescript
+// Frontend: POST via tRPC
+const contact = await trpc.contact.create.mutate({
+  firstName: 'John',
+  lastName: 'Doe',
+  email: 'john@example.com',
+  title: 'CEO',
+  tags: ['dental', 'decision-maker']
+});
+```
+
+### 2. List All Contacts
+Navigate to `/contacts` to see a table of all contacts with:
+- Name, email, title
+- Account association
+- Tags
+- Click any row to view details
+
+### 3. View Contact Detail
+Navigate to `/contacts/[id]` to see:
+- Full contact information
+- Associated deals
+- Recent activities
+- Sequence enrollments
+- Metadata (created, updated timestamps)
+
+### 4. Update Contact
+Click "Edit" on detail page to modify:
+- Personal information
+- Contact details
+- Tags
+- Social media links
+
+### 5. Delete Contact
+Click "Delete" on detail page (with confirmation)
+
+**API Routes (tRPC):**
+- `contact.list` - Query all contacts
+- `contact.get` - Get single contact with relations
+- `contact.create` - Create new contact (validated)
+- `contact.update` - Update existing contact
+- `contact.delete` - Remove contact
+
+**Frontend Pages:**
+- `/contacts` - List view
+- `/contacts/[id]` - Detail view with edit/delete
+
+## 📜 Available Scripts
+
+### Root Level
 ```bash
-git clone <repository-url>
-cd omnichannel-crm-sales-studio
+npm run dev              # Start all services (backend + frontend + worker)
+npm run build            # Build all services for production
+npm run start            # Start all services in production mode
+npm test                 # Run tests across all packages
+npm run lint             # Lint all packages
+npm run db:migrate       # Run database migrations
+npm run db:seed          # Seed database with demo data
+npm run docker:up        # Start Docker services
+npm run docker:down      # Stop Docker services
+npm run docker:build     # Rebuild Docker images
+npm run docker:logs      # View Docker logs
 ```
 
-### 2. 依存関係インストール
+### Backend (`cd backend`)
 ```bash
-npm install
+npm run dev              # Start with hot reload
+npm run build            # Compile TypeScript
+npm run start:prod       # Start production server
+npm test                 # Run Vitest tests
+npm run test:coverage    # Generate coverage report
+npm run lint             # Lint TypeScript files
+npm run db:migrate       # Run Prisma migrations
+npm run db:seed          # Seed database
+npm run db:studio        # Open Prisma Studio
 ```
 
-### 3. 環境変数設定
-
-**backend/.env**
-```env
-DATABASE_URL="postgresql://user:password@localhost:5432/omnichannel_crm?schema=public"
-PORT=3001
-OPENAI_API_KEY=sk-your-openai-api-key
-RESEND_API_KEY=re_your-resend-api-key  # 本番環境で必要
-NODE_ENV=development
-```
-
-**worker/.env**
-```env
-DATABASE_URL="postgresql://user:password@localhost:5432/omnichannel_crm?schema=public"
-OPENAI_API_KEY=sk-your-openai-api-key
-CHECK_INTERVAL_SECONDS=60
-FROM_EMAIL=noreply@yourcompany.com
-FROM_PHONE=+15551234567
-```
-
-**frontend/.env.local**
-```env
-NEXT_PUBLIC_TRPC_URL=http://localhost:3001/trpc
-```
-
-### 4. データベースセットアップ
+### Frontend (`cd frontend`)
 ```bash
-cd backend
-npx prisma migrate dev --name init
-npx prisma generate
+npm run dev              # Start Next.js dev server
+npm run build            # Build for production
+npm start                # Start production server
+npm run lint             # Run Next.js linter
+npm test                 # Run component tests
 ```
 
-### 5. 開発サーバー起動
+### Worker (`cd worker`)
 ```bash
-# ルートディレクトリで全サービス起動
-npm run dev
-
-# または個別起動
-npm run dev:backend   # http://localhost:3001
-npm run dev:frontend  # http://localhost:3000
-npm run dev:worker    # バックグラウンドで実行
+npm run dev              # Start worker with ts-node
+npm run build            # Compile TypeScript
+npm start                # Start compiled worker
+npm test                 # Run tests
+npm run lint             # Lint TypeScript files
 ```
 
-### 6. ブラウザでアクセス
-```
-http://localhost:3000
-```
+## 🧪 Testing
 
-## 📱 画面構成
+The project uses **Vitest** for fast, modern testing:
 
-### /pipeline
-案件をカンバン形式で管理。Lead → Qualified → Proposal → Negotiation → Won/Lost のステージで視覚化。
-
-### /accounts
-法人・個人アカウント一覧。業界、連絡先、関連コンタクト・案件数を表示。
-
-### /contacts
-コンタクト一覧。テーブル形式で名前、メール、役職、所属企業、タグを管理。
-
-### /sequences
-自動追客シーケンス管理。ステップ作成、コンタクト登録、進捗確認が可能。
-
-### /inbox
-送信済みEmail/DM/SMS/通話ログなどアクティビティ履歴。開封・クリック・返信状況を追跡。
-
-## 🤖 シーケンスワーカー
-
-バックグラウンドで動作し、登録されたコンタクトに対して自動的にメッセージを送信します。
-
-### 動作フロー
-1. `SequenceEnrollment` テーブルをポーリング（デフォルト60秒間隔）
-2. `nextActionAt` が現在時刻を過ぎているものを取得
-3. 該当ステップのテンプレートから文面を生成（OpenAI使用）
-4. Email/SMS/DMを送信（現在はコンソールログ）
-5. 次のステップに進めるか、完了とマーク
-
-### 起動方法
 ```bash
-cd worker
-npm run dev
+# Run all tests
+npm test
+
+# Run tests in watch mode
+npm run test:watch
+
+# Run with coverage
+npm run test:coverage
 ```
 
-ログ例：
+**Test Coverage:**
+- Contact validation logic
+- Sequence template variable replacement
+- Deal probability calculations
+- Date/time calculations for sequences
+
+## 🌱 Demo Data
+
+After running `npm run db:seed`, you'll have:
+
+- **2 Accounts**: Tokyo Dental Clinic, Shibuya Fashion Store
+- **3 Contacts**: Sample contacts with various tags
+- **3 Deals**: Across different pipeline stages
+- **1 Sequence**: "Dental Practice Outreach" with 3 steps
+- **2 Activities**: Sample email and call logs
+
+**Try it out:**
+1. Go to `/contacts` - see the 3 seeded contacts
+2. Click on "Taro Yamada" - view full contact details
+3. Go to `/sequences` - see the pre-configured sequence
+4. Click "Dental Practice Outreach" - view steps
+5. Enroll "Taro Yamada" in the sequence
+6. Watch worker logs to see automated messages (every 60s)
+
+## 🔄 Worker Process
+
+The background worker automatically processes sequence enrollments:
+
+1. Polls database every 60 seconds (configurable)
+2. Finds enrollments where `nextActionAt <= now`
+3. Generates personalized content via OpenAI
+4. Sends email/SMS (currently logs to console)
+5. Advances to next step or marks complete
+6. Logs all activities for tracking
+
+**To view worker in action:**
+```bash
+# In one terminal
+npm run dev:worker
+
+# In another terminal
+# Enroll a contact in a sequence via UI
+# Watch worker logs for processing
 ```
-🔄 [SEQUENCE WORKER] Found 3 pending enrollments to process
-📤 Processing enrollment abc123
-   Contact: John Doe
-   Sequence: Dental Practice Outreach
-   Step: 1 (EMAIL)
-📧 [EMAIL SERVICE] Sending email:
-   To: john@example.com
-   Subject: Improve Your Practice Efficiency
-   ✅ Email sent successfully
-✅ Moved to step 2, next action at 2024-01-15T10:00:00.000Z
+
+## 🔮 Future Extensions
+
+### Planned Integrations
+1. **unified-notification-hub**
+   - Centralized multi-channel notifications
+   - Unified delivery tracking
+   - Template management
+   - Priority-based routing
+
+2. **ai-sales-call-assistant-template**
+   - Real-time call transcription
+   - AI-powered call coaching
+   - Sentiment analysis
+   - Automatic CRM sync
+
+3. **Calendar Integration**
+   - Calendly/Cal.com booking
+   - Auto-create meeting activities
+   - Send calendar invites from sequences
+
+4. **Payment Processing**
+   - Stripe integration
+   - Invoice generation
+   - Payment tracking in deals
+
+5. **Advanced Analytics**
+   - Conversion funnels
+   - Sequence performance metrics
+   - Revenue forecasting
+   - Contact scoring
+
+### Technical Improvements
+- Authentication (NextAuth.js/Clerk)
+- Multi-tenancy support
+- Real-time updates (WebSockets)
+- Advanced search (Elasticsearch)
+- File attachments (S3)
+- Audit logging
+- Role-based permissions
+
+## 🏢 Production Deployment
+
+### Recommended Stack
+- **Frontend**: Vercel
+- **Backend**: Railway / Render
+- **Database**: Neon / Supabase
+- **Worker**: Railway background worker
+- **Email**: Resend
+- **SMS**: Twilio
+
+### Environment Variables
+
+See `.env.example` for all required variables. Critical ones:
+
+```bash
+DATABASE_URL=postgresql://...
+OPENAI_API_KEY=sk-...
+NEXT_PUBLIC_TRPC_URL=https://your-api.com/trpc
 ```
 
-## 🔌 API統合
+### Switching to Real Email/SMS
 
-### Email配信 (Resend)
-現在はダミー実装。本番環境では以下のように差し替え：
-
+**Email (Resend):**
 ```typescript
 // backend/src/modules/email/email.service.ts
 import { Resend } from 'resend';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
-const result = await resend.emails.send({
-  from: params.from,
-  to: params.to,
-  subject: params.subject,
-  html: params.html,
-});
+const result = await resend.emails.send(params);
 ```
 
-### SMS配信 (Twilio)
-現在はダミー実装。本番環境では：
-
+**SMS (Twilio):**
 ```typescript
 // backend/src/modules/sms/sms.service.ts
 import twilio from 'twilio';
 
 const client = twilio(accountSid, authToken);
-const result = await client.messages.create({
-  to: params.to,
-  from: params.from,
-  body: params.message,
-});
+const result = await client.messages.create(params);
 ```
 
-## 🔮 将来の統合計画
+## 📚 Documentation
 
-### 1. unified-notification-hub との統合
-マルチチャネル通知を一元管理する通知ハブとの統合を計画しています。
+- [SETUP.md](./SETUP.md) - Detailed setup guide
+- [CONTRIBUTING.md](./CONTRIBUTING.md) - Contribution guidelines
+- [Prisma Schema](./backend/prisma/schema.prisma) - Database structure
+- [tRPC Router](./backend/src/trpc/trpc.router.ts) - API definitions
 
-**統合メリット**:
-- Email、SMS、Push通知、Slackなどすべてのチャネルを統一API経由で送信
-- 送信履歴・配信状況を一元トラッキング
-- 優先度ベースのルーティング
-- テンプレート管理の共通化
+## 🤝 Contributing
 
-**実装例**:
-```typescript
-// Notification Hubを使った送信
-await notificationHub.send({
-  channel: 'email',
-  to: contact.email,
-  template: 'sales_followup_1',
-  variables: { firstName: contact.firstName, company: account.name },
-  priority: 'high',
-});
-```
+We welcome contributions! Please see [CONTRIBUTING.md](./CONTRIBUTING.md) for:
+- Development workflow
+- Coding standards
+- Pull request process
+- Testing requirements
 
-### 2. ai-sales-call-assistant-template との統合
-AI音声アシスタントによる営業電話の自動化・支援ツールとの統合。
-
-**統合メリット**:
-- 音声通話をテキスト化してActivityとして記録
-- 通話中のリアルタイムアシスト（次の質問、反論処理など）
-- 通話後の自動要約とCRMへの同期
-- 感情分析によるリード品質スコアリング
-
-**実装例**:
-```typescript
-// 通話後にCRMへ自動記録
-await trpc.activity.create.mutate({
-  type: 'CALL',
-  contactId: contact.id,
-  subject: 'Sales Call - Product Demo',
-  body: transcription.summary,
-  completedAt: new Date(),
-  customFields: {
-    sentiment: 'positive',
-    nextAction: 'send_proposal',
-    callDuration: 1200, // seconds
-  },
-});
-```
-
-### 3. その他の統合候補
-- **Zapier/Make**: ノーコードワークフロー連携
-- **Calendly**: ミーティングスケジューリング連携
-- **Stripe**: 請求・決済管理
-- **HubSpot/Salesforce**: 既存CRMとのデータ同期
-- **LinkedIn Sales Navigator**: プロフィール自動取得
-
-## 📈 スケーラビリティ
-
-### 現状のアーキテクチャ
-- Backend: 単一サーバー（NestJS）
-- Worker: 単一プロセス（ポーリング）
-- Frontend: 静的ホスティング可能
-
-### スケーリング戦略
-1. **Backend**: 水平スケール（ロードバランサー + 複数インスタンス）
-2. **Worker**: 複数ワーカープロセス（Redis Queueで分散処理）
-3. **Database**: リードレプリカ、コネクションプーリング
-4. **Cache**: Redis導入でAPI応答高速化
-
-## 🧪 テスト
-
-```bash
-# バックエンドテスト
-cd backend
-npm test
-
-# フロントエンドテスト
-cd frontend
-npm test
-
-# E2Eテスト
-npm run test:e2e
-```
-
-## 📝 ライセンス
+## 📝 License
 
 MIT
 
-## 🤝 コントリビューション
-
-1. このリポジトリをフォーク
-2. Feature branchを作成 (`git checkout -b feature/amazing-feature`)
-3. 変更をコミット (`git commit -m 'Add amazing feature'`)
-4. Branchにプッシュ (`git push origin feature/amazing-feature`)
-5. Pull Requestを作成
-
-## 📞 サポート
-
-質問やバグ報告は [Issues](https://github.com/yourorg/omnichannel-crm-sales-studio/issues) へお願いします。
-
 ---
 
-Built with ❤️ for modern sales teams
+**Built with ❤️ for modern sales teams**
+
+For questions or issues, please open a GitHub issue.
