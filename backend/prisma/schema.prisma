@@ -1,0 +1,206 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AccountType {
+  CORPORATE
+  INDIVIDUAL
+}
+
+enum DealStatus {
+  LEAD
+  QUALIFIED
+  PROPOSAL
+  NEGOTIATION
+  WON
+  LOST
+}
+
+enum ActivityType {
+  CALL
+  EMAIL
+  MEETING
+  DM
+  NOTE
+}
+
+enum SequenceStepType {
+  EMAIL
+  SMS
+  TASK
+  DM
+}
+
+enum SequenceEnrollmentStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+
+model Account {
+  id          String      @id @default(cuid())
+  name        String
+  type        AccountType @default(CORPORATE)
+  industry    String?     // e.g., "dental", "retail", "tech"
+  website     String?
+  phone       String?
+  email       String?
+  address     String?
+  description String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  contacts    Contact[]
+  deals       Deal[]
+  activities  Activity[]
+
+  @@index([industry])
+  @@index([createdAt])
+}
+
+model Contact {
+  id                  String                @id @default(cuid())
+  accountId           String?
+  firstName           String
+  lastName            String
+  email               String                @unique
+  phone               String?
+  title               String?               // Job title
+  linkedinUrl         String?
+  twitterHandle       String?
+  tags                String[]              // For industry tags, etc.
+  customFields        Json?                 // Flexible custom data
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+
+  account             Account?              @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  deals               Deal[]
+  activities          Activity[]
+  sequenceEnrollments SequenceEnrollment[]
+
+  @@index([accountId])
+  @@index([email])
+  @@index([createdAt])
+}
+
+model Deal {
+  id          String     @id @default(cuid())
+  accountId   String?
+  contactId   String?
+  name        String
+  amount      Decimal?   @db.Decimal(12, 2)
+  status      DealStatus @default(LEAD)
+  probability Int?       // 0-100
+  expectedCloseDate DateTime?
+  actualCloseDate   DateTime?
+  description String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  account     Account?   @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  contact     Contact?   @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  activities  Activity[]
+
+  @@index([accountId])
+  @@index([contactId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Activity {
+  id          String       @id @default(cuid())
+  accountId   String?
+  contactId   String?
+  dealId      String?
+  type        ActivityType
+  subject     String
+  body        String?
+  scheduledAt DateTime?
+  completedAt DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  // For email/DM tracking
+  externalId  String?      // External message ID
+  sentAt      DateTime?
+  openedAt    DateTime?
+  clickedAt   DateTime?
+  repliedAt   DateTime?
+
+  account     Account?     @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  contact     Contact?     @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  deal        Deal?        @relation(fields: [dealId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@index([contactId])
+  @@index([dealId])
+  @@index([type])
+  @@index([scheduledAt])
+  @@index([createdAt])
+}
+
+model Sequence {
+  id          String         @id @default(cuid())
+  name        String
+  description String?
+  isActive    Boolean        @default(true)
+  industry    String?        // Target industry tag
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  steps       SequenceStep[]
+  enrollments SequenceEnrollment[]
+
+  @@index([isActive])
+  @@index([industry])
+}
+
+model SequenceStep {
+  id             String           @id @default(cuid())
+  sequenceId     String
+  stepNumber     Int              // Order in sequence
+  type           SequenceStepType
+  subject        String?          // For email/DM
+  bodyTemplate   String           // Template with variables like {{firstName}}, {{company}}, etc.
+  delayDays      Int              @default(0)  // Days after previous step
+  delayHours     Int              @default(0)  // Hours after previous step
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  sequence       Sequence         @relation(fields: [sequenceId], references: [id], onDelete: Cascade)
+
+  @@unique([sequenceId, stepNumber])
+  @@index([sequenceId])
+}
+
+model SequenceEnrollment {
+  id                String                    @id @default(cuid())
+  sequenceId        String
+  contactId         String
+  status            SequenceEnrollmentStatus  @default(ACTIVE)
+  currentStepNumber Int                       @default(1)
+  nextActionAt      DateTime?                 // When to send next step
+  startedAt         DateTime                  @default(now())
+  completedAt       DateTime?
+  cancelledAt       DateTime?
+  createdAt         DateTime                  @default(now())
+  updatedAt         DateTime                  @updatedAt
+
+  sequence          Sequence                  @relation(fields: [sequenceId], references: [id], onDelete: Cascade)
+  contact           Contact                   @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@unique([sequenceId, contactId])
+  @@index([sequenceId])
+  @@index([contactId])
+  @@index([status])
+  @@index([nextActionAt])
+}
